@@ -3,11 +3,11 @@ import { prisma } from "@/app/lib/prisma";
 
 export async function GET(
   req: Request,
-  { params }: { params: { orderId: string } }
+  { params }: { params: Promise<{ orderId: string }> }
 ) {
   try {
-    const clientId = req.headers.get("client-id");
-    const { orderId } = params;
+    const { orderId } = await params;
+    const clientId = req.headers.get("client-id"); // 👈 from header
 
     if (!clientId || !orderId) {
       return NextResponse.json(
@@ -19,7 +19,7 @@ export async function GET(
     const order = await prisma.order.findFirst({
       where: {
         id: orderId,
-        clientId: clientId, // 🔐 ownership check
+        clientId,
       },
     });
 
@@ -38,7 +38,7 @@ export async function GET(
       createdAt: order.createdAt,
     });
 
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(
       { error: "Failed to fetch order" },
       { status: 500 }

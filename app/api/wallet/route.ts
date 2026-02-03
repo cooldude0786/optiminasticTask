@@ -30,7 +30,8 @@ export async function GET(req: Request) {
       balance: wallet.balance,
     });
 
-  } catch (error) {
+  } catch (error: unknown) {
+    console.error(error)
     return NextResponse.json(
       { error: "Failed to fetch wallet balance" },
       { status: 500 }

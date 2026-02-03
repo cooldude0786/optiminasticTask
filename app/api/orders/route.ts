@@ -85,10 +85,17 @@ export async function POST(req: Request) {
       fulfillmentId: data.id,
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
+  if (error instanceof Error) {
     return NextResponse.json(
-      { error: error.message || "Order creation failed" },
+      { error: error.message },
       { status: 400 }
     );
   }
+
+  return NextResponse.json(
+    { error: "Unknown error" },
+    { status: 500 }
+  );
+}
 }

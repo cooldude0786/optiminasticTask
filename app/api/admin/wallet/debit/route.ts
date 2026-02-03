@@ -55,13 +55,17 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ message: "Wallet debited successfully" });
 
-  } catch (error: any) {
-    const status =
-      error.message === "Insufficient balance" ? 400 : 500;
-
+  } catch (error: unknown) {
+  if (error instanceof Error) {
     return NextResponse.json(
       { error: error.message },
-      { status }
+      { status: 400 }
     );
   }
+
+  return NextResponse.json(
+    { error: "Unknown error" },
+    { status: 500 }
+  );
+}
 }
